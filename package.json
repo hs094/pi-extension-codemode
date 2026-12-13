@@ -1,0 +1,15 @@
+{
+  "name": "pi-extension-codemode",
+  "private": true,
+  "type": "module",
+  "description": "Route extension tools through per-extension Pi codemode namespaces.",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "typebox": "1.3.27",
+    "typescript": "^5.0.0"
+  }
+}

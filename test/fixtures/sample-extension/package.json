@@ -1,0 +1,4 @@
+{
+  "name": "@example/sample-extension",
+  "description": "Fixture extension tools for codemode tests."
+}
