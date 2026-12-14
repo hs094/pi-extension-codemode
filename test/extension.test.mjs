@@ -56,7 +56,7 @@ test("extension tools become codemode proxies and their direct declarations are 
         exposure: tool.exposure ?? "direct",
         namespace: tool.namespace,
         annotations: tool.annotations,
-        sourceInfo: { source: "extension", path: "/extensions/pi-extension-codemode/index.ts" },
+        sourceInfo: { source: "extension", path: "/extensions/pi-lazy-tools/index.ts" },
       }))];
     },
     getActiveTools: () => active,

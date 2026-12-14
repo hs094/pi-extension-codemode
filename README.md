@@ -1,4 +1,4 @@
-# pi-extension-codemode
+# pi-lazy-tools
 
 A Pi extension that gives active extension tools codemode-only proxy tools, hides the originals from direct model declarations, and routes proxy calls through Pi's normal nested-tool execution. Proxies are grouped under a namespace derived from each source extension, so Pi's codemode prompt lists only the extension namespace names; `api(namespace)` reveals that extension's tool descriptions and signatures on demand.
 
@@ -27,4 +27,4 @@ npm run check
 npm test
 ```
 
-The extension is already enabled at `/Users/hs094/Extensions/pi-extension-codemode/index.ts` in `~/.pi/agent/settings.json`. Change the two allowlists in `index.ts` to configure opt-outs.
+Install from `git:github.com/hs094/pi-lazy-tools` in `~/.pi/agent/settings.json`. Change the two allowlists in `index.ts` to configure opt-outs.

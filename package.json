@@ -1,9 +1,11 @@
 {
-  "name": "pi-extension-codemode",
+  "name": "pi-lazy-tools",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Route extension tools through per-extension Pi codemode namespaces.",
+  "description": "Route extension tools through Pi codemode namespaces with on-demand discovery.",
+  "repository": {"type": "git", "url": "https://github.com/hs094/pi-lazy-tools.git"},
+  "homepage": "https://github.com/hs094/pi-lazy-tools",
   "keywords": ["pi-package"],
   "pi": {
     "extensions": ["./index.ts"]
