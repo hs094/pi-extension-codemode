@@ -20,20 +20,14 @@ function slug(value: string): string {
     .replace(/^_+|_+$/g, "") || "extension";
 }
 
-function findPackageInfo(tool: ToolInfo): { name?: string; description?: string } {
+function findPackageName(tool: ToolInfo): string | undefined {
   let directory = tool.sourceInfo.baseDir ?? dirname(tool.sourceInfo.path);
   for (let depth = 0; depth < 8; depth += 1) {
     const manifest = join(directory, "package.json");
     if (existsSync(manifest)) {
       try {
-        const parsed = JSON.parse(readFileSync(manifest, "utf8")) as {
-          name?: unknown;
-          description?: unknown;
-        };
-        return {
-          name: typeof parsed.name === "string" ? parsed.name : undefined,
-          description: typeof parsed.description === "string" ? parsed.description.trim() : undefined,
-        };
+        const parsed = JSON.parse(readFileSync(manifest, "utf8")) as { name?: unknown };
+        return typeof parsed.name === "string" ? parsed.name : undefined;
       } catch {
         // Continue upward if this is not a readable package manifest.
       }
@@ -42,27 +36,23 @@ function findPackageInfo(tool: ToolInfo): { name?: string; description?: string 
     if (parent === directory) break;
     directory = parent;
   }
-  return {};
+  return undefined;
 }
 
 function extensionIdentity(tool: ToolInfo): ExtensionIdentity {
-  const info = findPackageInfo(tool);
+  const packageName = findPackageName(tool);
   const sourcePath = tool.sourceInfo.path;
   const fallbackFile = basename(sourcePath).replace(/\.[^.]+$/, "");
   const fallbackName = fallbackFile === "index"
     ? basename(tool.sourceInfo.baseDir ?? dirname(sourcePath))
     : fallbackFile;
-  const displayName = info.name ?? fallbackName ?? "extension";
+  const displayName = packageName ?? fallbackName ?? "extension";
   const namespaceName = `ext_${slug(displayName)}`;
 
   return {
-    key: info.name ?? sourcePath,
+    key: packageName ?? sourcePath,
     name: displayName,
-    namespace: {
-      name: namespaceName,
-      description: info.description || `Tools from the ${displayName} extension.`,
-      instructions: `These tools come from ${displayName}. Inspect each tool's description and schema before calling it through codemode.`,
-    },
+    namespace: { name: namespaceName },
   };
 }
 

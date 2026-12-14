@@ -71,7 +71,8 @@ test("extension tools become codemode proxies and their direct declarations are 
   assert.ok(proxy, "proxy registered");
   assert.equal(proxy.exposure, "codemode");
   assert.equal(proxy.namespace.name, "ext_example_sample_extension");
-  assert.equal(proxy.namespace.description, "Fixture extension tools for codemode tests.");
+  assert.equal(proxy.namespace.description, undefined, "namespace descriptions stay out of the generated prompt");
+  assert.equal(proxy.namespace.instructions, undefined, "no redundant namespace instructions are generated");
   const companionProxy = registered.find((tool) => tool.name.startsWith("ext_example_sample_extension__sample_extension__list"));
   assert.ok(companionProxy);
   assert.equal(companionProxy.namespace.name, proxy.namespace.name, "tools from one extension share one namespace");
