@@ -1,0 +1,92 @@
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - name: Increment patch version
+        run: npm version patch --no-git-tag-version
+      - name: Stamp changelog
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const path = 'CHANGELOG.md';
+          const lines = readFileSync(path, 'utf8').split(/\r?\n/);
+          const unreleased = lines.indexOf('## [Unreleased]');
+          if (unreleased < 0) throw new Error('CHANGELOG.md has no [Unreleased] section');
+          let next = lines.findIndex((line, index) => index > unreleased && line.startsWith('## '));
+          if (next < 0) next = lines.length;
+          if (!lines.slice(unreleased + 1, next).join('\n').trim()) {
+            throw new Error('Add release notes under [Unreleased] before releasing');
+          }
+          const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+          const date = new Date().toISOString().slice(0, 10);
+          lines[unreleased] = `## [${version}] - ${date}`;
+          const title = lines.indexOf('# Changelog');
+          if (title < 0) throw new Error('CHANGELOG.md must start with # Changelog');
+          lines.splice(title + 1, 0, '', '## [Unreleased]', '');
+          writeFileSync(path, `${lines.join('\n').replace(/\n*$/, '')}\n`);
+          NODE
+      - name: Publish to npm when a token is configured
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$NODE_AUTH_TOKEN" ]; then
+            npm publish --access public
+          else
+            echo "NPM_TOKEN is not configured; skipping npm publish."
+          fi
+      - name: Commit version and changelog
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json CHANGELOG.md
+          git commit -m "chore(release): v$VERSION [skip ci]"
+          git tag "v$VERSION"
+          git push origin HEAD:main --tags
+      - name: Prepare release notes
+        id: notes
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+          const path = 'CHANGELOG.md';
+          const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
+          const lines = readFileSync(path, 'utf8').split(/\r?\n/);
+          const start = lines.findIndex((line) => line.startsWith(`## [${version}] - `));
+          if (start < 0) throw new Error(`No changelog section found for ${version}`);
+          let end = lines.findIndex((line, index) => index > start && line.startsWith('## '));
+          if (end < 0) end = lines.length;
+          const notes = lines.slice(start + 1, end).join('\n').trim();
+          const output = `${process.env.RUNNER_TEMP}/release-notes.md`;
+          writeFileSync(output, `${notes}\n`);
+          appendFileSync(process.env.GITHUB_OUTPUT, `path=${output}\n`);
+          NODE
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          gh release create "v$VERSION" --title "v$VERSION" --notes-file "${{ steps.notes.outputs.path }}"

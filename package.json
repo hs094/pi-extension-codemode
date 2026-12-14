@@ -1,7 +1,7 @@
 {
   "name": "pi-lazy-tools",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "type": "module",
   "description": "Route extension tools through Pi codemode namespaces with on-demand discovery.",
   "repository": {"type": "git", "url": "https://github.com/hs094/pi-lazy-tools.git"},

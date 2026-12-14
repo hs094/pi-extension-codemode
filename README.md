@@ -15,9 +15,13 @@ A Pi extension that gives active extension tools codemode-only proxy tools, hide
 - Proxies are activated but hidden from direct declarations. This makes namespace names available to codemode without adding each wrapper to the model's direct tool list or repeating namespace descriptions. Use `api(namespace)` to discover tool descriptions and signatures on demand.
 - Proxies are synchronized at session start and before each agent prompt to cover extension tools registered later.
 
+## Changelog and releases
+
+Add concise, user-facing entries under `## [Unreleased]` in `CHANGELOG.md`. Run the manual `release` workflow from `main` to test, increment the patch version, stamp the changelog with the release date, commit and tag, and create a GitHub Release. Configure the repository secret `NPM_TOKEN` to also publish the package to npm; without it, npm publishing is skipped.
+
 ## Compatibility
 
-Targets the Pi 1.10 extension API, including `ToolDefinition.prepareLoadout`. This repository is separate from the Pi configuration and is loaded by path from the user settings file.
+Targets the Pi 1.10 extension API, including `ToolDefinition.prepareLoadout`. Install this repository from GitHub through the Pi package entry in the user settings file.
 
 ## Development
 
